@@ -15,23 +15,35 @@ Based on the project brief, the system must meet the following requirements:
 ## 2. High-Level Architecture
 The system follows a linear, modular pipeline architecture to keep the data ingestion separate from the detection logic.
 
-```text
-[ Log Input ] (data/public_sample.csv)
-     │
-     ▼
-[ Parser & Validator ] ──(Skips malformed rows)──> [ Error Log ]
-     │
-     ▼
-[ Normalizer ] (Converts to Standard Event Format)
-     │
-     ▼
-[ Detection Engine ] (Applies Rules R1, R2, R3, R5)
-     │
-     ▼
-[ Alert Manager ] (Assigns ID, Severity, and Evidence)
-     │
-     ▼
-[ Storage ] (Saves alerts to output/alerts.csv)
-     │
-     ▼
-[ Summary & Evaluation ] (Prints total alerts and metrics)
+**Data Flow:**
+`Log Input` ➔ `Parser & Validator` ➔ `Normalizer` ➔ `Detection Engine` ➔ `Alert Manager` ➔ `Storage` ➔ `Summary`
+
+*   **Log Input:** Reads the raw CSV data.
+*   **Parser & Validator:** Skips malformed rows and keeps only valid records.
+*   **Normalizer:** Converts valid records into a standard Python dictionary.
+*   **Detection Engine:** Applies the 4 rules (R1, R2, R3, R5).
+*   **Alert Manager:** Assigns severity, ID, and evidence.
+*   **Storage & Summary:** Saves the output and prints the final counts.
+
+## 3. Normalized Event Schema
+To ensure the detection rules work consistently, the Parser must convert every valid log line into this standard Python dictionary format:
+*   `timestamp` (String): e.g., "2026-12-12 10:00:01"
+*   `source` (String): e.g., "linux-server"
+*   `event_type` (String): e.g., "LOGIN_FAILED", "LOGIN_SUCCESS"
+*   `username` (String): e.g., "root", "admin"
+*   `source_ip` (String): e.g., "192.168.1.50"
+*   `message` (String): The raw log text.
+
+## 4. Alert Schema
+Every time a rule is triggered, the system will generate an alert with this structure:
+*   `alert_id` (String): A unique identifier (e.g., "A001")
+*   `timestamp` (String): The time the alert was generated.
+*   `rule_name` (String): The rule that triggered (e.g., "R1: Repeated Failed Logins")
+*   `severity` (String): "High", "Medium", or "Low"
+*   `affected_entity` (String): The username or IP involved.
+*   `evidence` (String): The specific log message(s) that caused the trigger.
+
+## 5. Design Decisions
+*   **Why Python?** It has built-in libraries (`csv`, `datetime`) perfect for parsing logs without needing heavy external dependencies.
+*   **Why CSV Storage?** CSV is lightweight, easy to read, and perfect for an educational prototype.
+*   **Why Rule-Based?** As noted in the literature review (NIST SP 800-94), rule-based detection is highly transparent and explainable, which is crucial for an analyst to understand why an alert fired.
