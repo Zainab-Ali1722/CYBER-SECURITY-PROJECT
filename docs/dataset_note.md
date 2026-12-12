@@ -1,5 +1,6 @@
-# Dataset Source Note
+# Dataset Source Note (v1)
 
+**Dataset Version:** v1
 **Primary Source:** Security-Gym Dataset v4 (Hugging Face: `j-klawson/security-gym-v4`).
 **Format:** Originally a SQLite database (`.db`), converted to CSV via a Python script (`src/convert_dataset.py`).
 **Data Used:** The dataset contains ground-truth labeled Linux authentication logs (`auth.log`). We extracted the first 5,000 rows to test our parser and detection rules.
