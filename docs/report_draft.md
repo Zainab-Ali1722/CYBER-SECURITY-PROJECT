@@ -1,4 +1,4 @@
-# Report Draft: Chapters 1 & 2
+# Report Draft
 
 ## Chapter 1: Introduction
 
@@ -38,3 +38,51 @@ According to NIST SP 800-94 (Scarfone & Mell, 2007), rule-based detection is eff
 
 ### 2.3 Data Sources and Tools
 For evaluating detection rules, realistic test data is essential. We utilize the public Security-Gym dataset (j-klawson, 2024), which contains ground-truth labeled Linux authentication logs. Our implementation relies on Python's built-in `csv` and `sqlite3` libraries (Python Software Foundation, 2024), ensuring lightweight processing without the need for external server dependencies.
+
+---
+
+## Chapter 3: Requirements and Methodology
+
+### 3.1 Development Approach
+The project follows an iterative development approach. The system was divided into modules: data ingestion, normalization, detection, and storage. This ensures that the parser can be tested independently before the detection rules are applied.
+
+### 3.2 Data Source and Dataset Schema
+We utilized the public "Security-Gym" dataset, converting a 5,000-row sample into a CSV file (`public_sample.csv`). The dataset includes ground-truth labels to evaluate our metrics. We also created a synthetic dataset (`sample.csv`) to test the parser's ability to handle malformed records.
+
+### 3.3 Functional Requirements
+1. Parse CSV log files and handle malformed lines safely.
+2. Normalize fields (timestamp, source, event_type, username, source_ip, message).
+3. Apply four detection rules (R1, R2, R3, R5) with configurable thresholds.
+4. Generate alerts with unique IDs, severity, and supporting evidence.
+5. Save alerts to a persistent output file.
+
+---
+
+## Chapter 4: System Design
+
+### 4.1 Architecture
+The system uses a linear pipeline:
+`Log Input` ➔ `Parser & Validator` ➔ `Normalizer` ➔ `Detection Engine` ➔ `Alert Manager` ➔ `Storage` ➔ `Summary`
+
+### 4.2 Detection Rules
+*   **R1 (Repeated Failed Logins):** 5 failures within 2 minutes.
+*   **R2 (Successful Login After Failures):** 3 failures followed by a success within 5 minutes.
+*   **R3 (Privileged Account Change):** Any `PRIVILEGE_CHANGE` or `ACCOUNT_CREATED` event.
+*   **R5 (Repeated Access Denied):** 3 access denials within 1 minute.
+
+---
+
+## Chapter 5: Implementation
+
+### 5.1 Tools and Environment
+*   **Language:** Python 3
+*   **Libraries:** `csv`, `os`, `datetime`, `unittest`
+*   **Version Control:** Git and GitHub
+
+### 5.2 The Parser Module (Week 5)
+The parser (`src/parser.py`) is responsible for reading the CSV file, validating the presence of required fields, and normalizing the data into a standard Python dictionary. 
+If a row is missing required fields, it is counted as malformed and skipped, ensuring the program does not crash.
+
+**Sample Output from Parser:**
+```python
+{'timestamp': '2012-12-30T20:45:46.249134-05:00', 'source': 'linux-server', 'event_type': 'LOGIN_FAILED', 'username': 'root', 'source_ip': '192.168.2.102', 'message': 'Failed password for root from 192.168.2.102...'}
