@@ -14,7 +14,7 @@ The system follows a modular pipeline architecture:
 5. **Storage & Summary:** Saves the alerts to a database (SQLite/CSV) and outputs a summary of events processed and alerts triggered.
 
 ## 🚨 Detection Rules
-The system will implement at least four transparent detection rules:
+The system implements four transparent detection rules:
 *   **R1: Repeated Failed Logins** – Flags a configurable number of failed authentication attempts for one account/IP within a time window.
 *   **R2: Successful Login After Failures** – Flags a successful login that immediately follows multiple failed attempts (potential brute-force success).
 *   **R3: Privileged Account Change** – Flags the creation of a new account or escalation of privileges.
@@ -31,10 +31,11 @@ The system will implement at least four transparent detection rules:
 CYBER-SECURITY-PROJECT/
 ├── data/          # Synthetic log datasets and test fixtures
 ├── docs/          # Project proposal, data dictionary, and reports
-├── src/           # Python source code (parser, rules, alerts, storage)
+├── src/           # Python source code (parser, normalizer, rules, storage, CLI)
 ├── tests/         # Unit and integration test scripts
-├── .gitignore     # Files ignored by Git (e.g., virtual environments)
+├── .gitignore     # Files ignored by Git (e.g., virtual environments, *.db)
 └── README.md      # Project documentation
+```
 
 ---
 
@@ -44,3 +45,8 @@ CYBER-SECURITY-PROJECT/
    ```bash
    git clone https://github.com/Zainab-Ali1722/CYBER-SECURITY-PROJECT.git
    cd CYBER-SECURITY-PROJECT
+   ```
+2. Install testing dependency:
+   ```bash
+   python -m pip install pytest
+   ```
