@@ -1,25 +1,23 @@
 import json, os, sys
 
-# Run as if we are inside src/, so "../data/public_sample.csv" works
 PROJECT_ROOT = os.path.abspath(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 os.chdir(SRC_DIR)
 sys.path.insert(0, SRC_DIR)
 
-from parser import LogParser          # <-- change if class name differs
+from parser import LogParser
 from normalizer import normalize_records
-from rules import rule_r1_failed_logins, rule_r2_success_after_failures
+from rules import (
+    rule_r1_failed_logins,
+    rule_r2_success_after_failures,
+    rule_r3_privilege_change,
+    rule_r5_access_denied,
+)
 
-# Now inside src/, so ../data points to project/data
+# parse() fills p.valid_events and returns nothing
 p = LogParser("../data/public_sample.csv")
-parsed = p.parse()
-
-if isinstance(parsed, dict):
-    raw_records = parsed.get("valid_events") or parsed.get("events") or parsed.get("records") or []
-elif isinstance(parsed, list):
-    raw_records = parsed
-else:
-    raw_records = []
+p.parse()
+raw_records = p.valid_events
 
 events = normalize_records(raw_records)
 print(f"Normalized events: {len(events)}")
@@ -27,6 +25,8 @@ print(f"Normalized events: {len(events)}")
 alerts = []
 alerts.extend(rule_r1_failed_logins(events))
 alerts.extend(rule_r2_success_after_failures(events))
+alerts.extend(rule_r3_privilege_change(events))
+alerts.extend(rule_r5_access_denied(events))
 
 out_dir = os.path.join(PROJECT_ROOT, "output")
 os.makedirs(out_dir, exist_ok=True)
@@ -35,6 +35,6 @@ with open(out_path, "w") as f:
     json.dump(alerts, f, indent=2, default=str)
 
 print(f"Total alerts: {len(alerts)}")
-for a in alerts[:10]:
+for a in alerts[:15]:
     print(f"  {a['rule']} | {a['severity']} | {a['entity']}")
 print(f"Saved to {out_path}")
