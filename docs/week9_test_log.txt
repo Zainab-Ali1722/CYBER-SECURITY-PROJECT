@@ -1,0 +1,27 @@
+============================ test session starts =============================
+platform win32 -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\zanbg\AppData\Local\Programs\Python\Python315\python.exe
+cachedir: .pytest_cache
+rootdir: D:\CYBER-SECURITY-PROJECT
+collected 19 items
+
+tests/test_parser.py::TestLogParser::test_parser_handles_valid_and_invalid_rows PASSED [  5%]
+tests/test_rules.py::test_r1_positive PASSED                            [ 10%]
+tests/test_rules.py::test_r1_negative PASSED                            [ 15%]
+tests/test_rules.py::test_r2_positive PASSED                            [ 21%]
+tests/test_rules.py::test_r2_negative PASSED                            [ 26%]
+tests/test_rules.py::test_r3_positive PASSED                            [ 31%]
+tests/test_rules.py::test_r3_negative PASSED                            [ 36%]
+tests/test_rules.py::test_r5_positive PASSED                            [ 42%]
+tests/test_rules.py::test_r5_negative PASSED                            [ 47%]
+tests/test_system.py::test_positive_r1 PASSED                           [ 52%]
+tests/test_system.py::test_positive_r2 PASSED                           [ 57%]
+tests/test_system.py::test_positive_r3 PASSED                           [ 63%]
+tests/test_system.py::test_positive_r5 PASSED                           [ 68%]
+tests/test_system.py::test_negative_normal_activity PASSED              [ 73%]
+tests/test_system.py::test_boundary_r1 PASSED                           [ 78%]
+tests/test_system.py::test_malformed_input PASSED                       [ 84%]
+tests/test_system.py::test_integration_full_pipeline PASSED             [ 89%]
+tests/test_system.py::test_performance_public_sample PASSED             [ 94%]
+tests/test_system.py::test_repeatability PASSED                         [100%]
+
+============================= 19 passed in 0.14s =============================

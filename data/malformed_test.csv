@@ -1,0 +1,8 @@
+timestamp,source,event_type,username,source_ip,message
+2026-12-01T10:00:01-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1001 ssh2
+this line is broken,,,
+2026-12-01T10:00:20-05:00,server1,,bob,192.168.1.60,Missing event_type field
+2026-12-01T10:00:40-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1002 ssh2
+2026-12-01T10:01:00-05:00,server1,UNKNOWN,,192.168.1.60,Missing username
+2026-12-01T10:01:20-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1003 ssh2
+2026-12-01T10:01:40-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1004 ssh2
