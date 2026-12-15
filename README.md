@@ -35,3 +35,12 @@ CYBER-SECURITY-PROJECT/
 ├── tests/         # Unit and integration test scripts
 ├── .gitignore     # Files ignored by Git (e.g., virtual environments)
 └── README.md      # Project documentation
+
+---
+
+## 🚀 Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Zainab-Ali1722/CYBER-SECURITY-PROJECT.git
+   cd CYBER-SECURITY-PROJECT

@@ -1,0 +1,14 @@
+timestamp,source,event_type,username,source_ip,message
+2026-12-01T10:00:01-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1001 ssh2
+2026-12-01T10:00:20-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1002 ssh2
+2026-12-01T10:00:40-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1003 ssh2
+2026-12-01T10:01:00-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1004 ssh2
+2026-12-01T10:01:20-05:00,server1,UNKNOWN,bob,192.168.1.60,Failed password for bob from 192.168.1.60 port 1005 ssh2
+2026-12-01T10:02:00-05:00,server1,UNKNOWN,ali,192.168.1.50,Failed password for ali from 192.168.1.50 port 2001 ssh2
+2026-12-01T10:02:15-05:00,server1,UNKNOWN,ali,192.168.1.50,Failed password for ali from 192.168.1.50 port 2002 ssh2
+2026-12-01T10:02:30-05:00,server1,UNKNOWN,ali,192.168.1.50,Failed password for ali from 192.168.1.50 port 2003 ssh2
+2026-12-01T10:03:00-05:00,server1,UNKNOWN,ali,192.168.1.50,Accepted password for ali from 192.168.1.50 port 2004 ssh2
+2026-12-01T10:04:00-05:00,server1,UNKNOWN,admin2,192.168.1.70,New admin account created
+2026-12-01T10:05:00-05:00,server1,UNKNOWN,ali,192.168.1.50,Permission denied
+2026-12-01T10:05:15-05:00,server1,UNKNOWN,ali,192.168.1.50,Permission denied
+2026-12-01T10:05:30-05:00,server1,UNKNOWN,ali,192.168.1.50,Permission denied
