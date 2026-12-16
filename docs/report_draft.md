@@ -1,4 +1,4 @@
-# Report Draft
+# Security Log Analyzer and Automated Alert System — Report Draft (Week 9)
 
 ## Chapter 1: Introduction
 
@@ -20,8 +20,8 @@ Manual review of security logs is inefficient and can cause suspicious patterns�
 6. Evaluate the system using precision, recall, and false-positive rates.
 
 ### 1.4 Scope
-**In Scope:** Ingesting CSV log files, normalizing fields, applying four rule-based detections, generating alerts, and saving outputs to storage. 
-**Out of Scope:** Real-time network monitoring, automated blocking actions, and the use of real confidential data. 
+**In Scope:** Ingesting CSV log files, normalizing fields, applying four rule-based detections, generating alerts, and saving outputs to storage.  
+**Out of Scope:** Real-time network monitoring, automated blocking actions, and the use of real confidential data.
 
 ### 1.5 Ethical Considerations
 The project uses only public datasets (Security-Gym) and synthetic logs. No unauthorized systems were accessed, and no real personal data (PII) is included. The tool is designed strictly for educational detection and does not perform disruptive actions like disabling accounts.
@@ -47,14 +47,15 @@ For evaluating detection rules, realistic test data is essential. We utilize the
 The project follows an iterative development approach. The system was divided into modules: data ingestion, normalization, detection, and storage. This ensures that the parser can be tested independently before the detection rules are applied.
 
 ### 3.2 Data Source and Dataset Schema
-We utilized the public "Security-Gym" dataset, converting a 5,000-row sample into a CSV file (`public_sample.csv`). The dataset includes ground-truth labels to evaluate our metrics. We also created a synthetic dataset (`sample.csv`) to test the parser's ability to handle malformed records.
+We utilized the public "Security-Gym" dataset, converting a sample into a CSV file (`public_sample.csv`, 804 valid events). We also created a synthetic dataset (`synthetic_demo.csv`, 13 events) to test all four detection rules and malformed input handling (`malformed_test.csv`, 4 valid + 3 malformed rows) and boundary behavior (`boundary_test.csv`).
 
 ### 3.3 Functional Requirements
 1. Parse CSV log files and handle malformed lines safely.
-2. Normalize fields (timestamp, source, event_type, username, source_ip, message).
+2. Normalize fields (`timestamp`, `source`, `event_type`, `username`, `source_ip`, `message`).
 3. Apply four detection rules (R1, R2, R3, R5) with configurable thresholds.
 4. Generate alerts with unique IDs, severity, and supporting evidence.
-5. Save alerts to a persistent output file.
+5. Save alerts to a persistent output file (JSON and SQLite).
+6. Provide a CLI to run the analysis on a chosen input file.
 
 ---
 
@@ -65,24 +66,126 @@ The system uses a linear pipeline:
 `Log Input` ➔ `Parser & Validator` ➔ `Normalizer` ➔ `Detection Engine` ➔ `Alert Manager` ➔ `Storage` ➔ `Summary`
 
 ### 4.2 Detection Rules
-*   **R1 (Repeated Failed Logins):** 5 failures within 2 minutes.
-*   **R2 (Successful Login After Failures):** 3 failures followed by a success within 5 minutes.
-*   **R3 (Privileged Account Change):** Any `PRIVILEGE_CHANGE` or `ACCOUNT_CREATED` event.
-*   **R5 (Repeated Access Denied):** 3 access denials within 1 minute.
+*   **R1 (Repeated Failed Logins):** 5 failures within 10 minutes (`R1_THRESHOLD = 5`, `R1_WINDOW_MINUTES = 10`).
+*   **R2 (Successful Login After Failures):** 3 failures followed by a success within 10 minutes (`R2_FAIL_THRESHOLD = 3`, `R2_WINDOW_MINUTES = 10`).
+*   **R3 (Privileged Account Change):** Any `PRIVILEGE_CHANGE`, `ACCOUNT_CREATED`, `ADMIN_ADDED`, `GROUP_ADD` event, or messages containing privilege/admin keywords.
+*   **R5 (Repeated Access Denied):** 3 access denials within 10 minutes (`R5_THRESHOLD = 3`, `R5_WINDOW_MINUTES = 10`).
+
+### 4.3 Event and Alert Schema
+**Normalized Event:** `timestamp`, `source`, `event_type`, `username`, `source_ip`, `message`.  
+**Alert:** `alert_id`, `timestamp`, `rule`, `severity`, `entity`, `evidence`.
 
 ---
 
 ## Chapter 5: Implementation
 
 ### 5.1 Tools and Environment
-*   **Language:** Python 3
-*   **Libraries:** `csv`, `os`, `datetime`, `unittest`
+*   **Language:** Python 3 (verified on Python 3.15)
+*   **Libraries:** `csv`, `os`, `json`, `datetime`, `uuid`, `sqlite3`
+*   **Testing:** `pytest` (and `unittest`-style tests)
 *   **Version Control:** Git and GitHub
 
 ### 5.2 The Parser Module (Week 5)
-The parser (`src/parser.py`) is responsible for reading the CSV file, validating the presence of required fields, and normalizing the data into a standard Python dictionary. 
-If a row is missing required fields, it is counted as malformed and skipped, ensuring the program does not crash.
+The parser (`src/parser.py`) reads the CSV file, validates the presence of required fields, and normalizes the data into a standard Python dictionary. If a row is missing required fields, it is counted as malformed and skipped, ensuring the program does not crash.
 
 **Sample Output from Parser:**
 ```python
 {'timestamp': '2012-12-30T20:45:46.249134-05:00', 'source': 'linux-server', 'event_type': 'LOGIN_FAILED', 'username': 'root', 'source_ip': '192.168.2.102', 'message': 'Failed password for root from 192.168.2.102...'}
+```
+
+**Parsing Summary (public_sample.csv):** 804 valid events, 0 malformed rows.
+
+### 5.3 The Normalizer Module (Week 6)
+`src/normalizer.py` converts each raw record into a common event structure with a parsed `datetime` object for `timestamp`. Invalid or missing timestamps are skipped safely.
+
+**Functions:** `normalize_record(raw)` and `normalize_records(raw_records)`.
+
+### 5.4 The Detection Rules Module (Weeks 6–7)
+`src/rules.py` implements the four detection rules as pure functions over the normalized event list. Each rule returns alerts with an ID, severity, entity, and evidence.
+
+**Implemented rules:**
+*   `rule_r1_failed_logins(events)` → severity Medium
+*   `rule_r2_success_after_failures(events)` → severity High
+*   `rule_r3_privilege_change(events)` → severity High
+*   `rule_r5_access_denied(events)` → severity Low
+
+Thresholds and windows are module-level constants at the top of `src/rules.py`, making them easy to tune.
+
+### 5.5 Storage Module (Week 8)
+`src/storage.py` provides two persistence functions:
+*   `save_alerts_json(alerts, out_path)` — writes alerts to `output/alerts.json`.
+*   `save_alerts_sqlite(alerts, db_path)` — writes alerts to SQLite table `alerts` in `output/alerts.db`.
+
+The SQLite table stores `alert_id`, `timestamp`, `rule`, `severity`, `entity`, and `evidence` (as JSON text).
+
+### 5.6 Pipeline and CLI (Week 8)
+*   `src/run_pipeline.py` orchestrates parser → normalizer → rules → storage and prints a summary (events processed, alerts generated, counts by rule and severity).
+*   `src/main.py` is the user-facing CLI: `python src\main.py data\synthetic_demo.csv`.
+
+**Example CLI Output (synthetic_demo.csv):**
+```
+Normalized events: 13
+Total alerts: 4
+Alerts by rule: {'R1': 1, 'R2': 1, 'R3': 1, 'R5': 1}
+Alerts by severity: {'Medium': 1, 'High': 2, 'Low': 1}
+Saved JSON: D:\CYBER-SECURITY-PROJECT\output\alerts.json
+Saved SQLite: D:\CYBER-SECURITY-PROJECT\output\alerts.db
+```
+
+---
+
+## Chapter 6: Testing and Results (Week 9)
+
+### 6.1 Test Environment
+*   OS: Windows
+*   Python: 3.15.3
+*   pytest: 9.2.0
+
+### 6.2 Test Categories Covered
+The Week 9 test suite (`tests/test_system.py`, along with `tests/test_rules.py` and `tests/test_parser.py`) covers all seven required categories:
+
+| Category | Test |
+|---|---|
+| Positive | `test_positive_r1`, `test_positive_r2`, `test_positive_r3`, `test_positive_r5` |
+| Negative | `test_negative_normal_activity` |
+| Boundary | `test_boundary_r1` (u4=4, u5=5, u6=6 failures) |
+| Malformed input | `test_malformed_input` (4 valid, 3 malformed) |
+| Integration | `test_integration_full_pipeline` (JSON + SQLite saved) |
+| Performance | `test_performance_public_sample` (< 5 seconds for 804 events) |
+| Repeatability | `test_repeatability` (two runs give identical alert signatures) |
+
+### 6.3 Test Results
+Running `python -m pytest tests\ -v` produced **19 passed** (1 parser test, 8 rule tests, 10 system tests).
+
+Sample alerts from `synthetic_demo.csv` (`output/alerts.json`):
+*   **R1** — bob (192.168.1.60), Medium, evidence: 5 failed password messages
+*   **R2** — ali, High, evidence: 3 failed + 1 accepted password messages
+*   **R3** — admin2, High, evidence: "New admin account created"
+*   **R5** — ali (192.168.1.50), Low, evidence: 3 × "Permission denied"
+
+### 6.4 Known Limitations
+*   Rule-based detection only; no ML or anomaly baselining.
+*   Uses synthetic/public sample data only.
+*   Alerts are indicators, not proof of attack.
+*   Parser extracts usernames only from SSH-style messages; R3/R5 rely on message keywords when `event_type` is `UNKNOWN`.
+
+---
+
+## Chapter 7: Discussion and Future Work
+
+### 7.1 Discussion
+*(To be completed after Week 10 evaluation metrics — precision, recall, F1, FPR.)*
+
+### 7.2 Future Work
+*   Add more detection rules and configurable severity mapping.
+*   Add a Streamlit dashboard for alert visualization.
+*   Integrate with real SIEM log sources (with authorization).
+*   Add ML-based anomaly detection.
+
+---
+
+## References
+1. Kent, K., & Souppaya, M. (2006). *NIST SP 800-92: Guide to Computer Security Log Management*. NIST.
+2. Scarfone, K., & Mell, P. (2007). *NIST SP 800-94: Guide to Intrusion Detection and Prevention Systems*. NIST.
+3. j-klawson. (2024). *Security-Gym* dataset. GitHub.
+4. Python Software Foundation. (2024). `csv`, `sqlite3`, `datetime` documentation.
