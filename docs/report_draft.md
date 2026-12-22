@@ -138,7 +138,7 @@ Saved SQLite: D:\CYBER-SECURITY-PROJECT\output\alerts.db
 
 ### 6.1 Test Environment
 *   OS: Windows
-*   Python: 3.15.3
+*   Python: 3.15.2 (Hina) / 3.15.3 (Zainab)
 *   pytest: 9.2.0
 
 ### 6.2 Test Categories Covered
