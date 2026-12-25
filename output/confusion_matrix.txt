@@ -1,0 +1,6 @@
+CONFUSION MATRIX (Alert-Level)
+                 Actual Positive   Actual Negative
+Predicted Pos    TP                FP
+Predicted Neg    FN                TN
+
+Values from evaluation_results.json: (paste TP, FP, FN, TN here)

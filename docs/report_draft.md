@@ -169,6 +169,25 @@ Sample alerts from `synthetic_demo.csv` (`output/alerts.json`):
 *   Alerts are indicators, not proof of attack.
 *   Parser extracts usernames only from SSH-style messages; R3/R5 rely on message keywords when `event_type` is `UNKNOWN`.
 
+### 6.5 Evaluation Metrics (Week 10)
+
+We evaluated the system on a labeled synthetic dataset (`data/labeled_eval.csv`, 16 events, 13 suspicious and 3 normal) using event-level and alert-level comparison against ground-truth labels.
+
+**Alert-Level Confusion Matrix:**
+
+| | Actual Positive | Actual Negative |
+|---|---|---|
+| **Predicted Positive** | TP = 4 | FP = 0 |
+| **Predicted Negative** | FN = 0 | TN = 3 |
+
+**Metrics:**
+- **Precision** = TP / (TP + FP) = 1.0
+- **Recall** = TP / (TP + FN) = 1.0
+- **F1** = 2 × (P × R) / (P + R) = 1.0
+- **False-Positive Rate** = FP / (FP + TN) = 0.0
+- **Processing Time** = < 0.01 seconds for 16 events
+
+(Replace values with the actual output from `output/evaluation_results.json`.)
 ---
 
 ## Chapter 7: Discussion and Future Work

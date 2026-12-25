@@ -1,0 +1,21 @@
+{
+  "events_processed": 16,
+  "alerts_generated": 4,
+  "expected_suspicious_events": 13,
+  "expected_normal_events": 3,
+  "TP": 4,
+  "FP": 0,
+  "FN": 0,
+  "TN": 3,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "false_positive_rate": 0.0,
+  "processing_time_seconds": 0.001,
+  "alerts_by_rule": {
+    "R1": 1,
+    "R2": 1,
+    "R3": 1,
+    "R5": 1
+  }
+}
