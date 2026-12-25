@@ -11,7 +11,7 @@
   "recall": 1.0,
   "f1": 1.0,
   "false_positive_rate": 0.0,
-  "processing_time_seconds": 0.0007,
+  "processing_time_seconds": 0.0011,
   "alerts_by_rule": {
     "R1": 1,
     "R2": 1,
