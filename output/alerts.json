@@ -1,6 +1,6 @@
 [
   {
-    "alert_id": "R1-c394206a",
+    "alert_id": "R1-0bde2d0c",
     "timestamp": "2026-12-01T10:00:01-05:00",
     "rule": "R1",
     "severity": "Medium",
@@ -14,7 +14,7 @@
     ]
   },
   {
-    "alert_id": "R2-23c64adc",
+    "alert_id": "R2-6981d4bd",
     "timestamp": "2026-12-01T10:03:00-05:00",
     "rule": "R2",
     "severity": "High",
@@ -27,7 +27,7 @@
     ]
   },
   {
-    "alert_id": "R3-d62a24bb",
+    "alert_id": "R3-8031fc6c",
     "timestamp": "2026-12-01T10:04:00-05:00",
     "rule": "R3",
     "severity": "High",
@@ -37,7 +37,7 @@
     ]
   },
   {
-    "alert_id": "R5-ca692c15",
+    "alert_id": "R5-e0b9c9bf",
     "timestamp": "2026-12-01T10:05:00-05:00",
     "rule": "R5",
     "severity": "Low",
