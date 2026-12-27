@@ -1,6 +1,7 @@
-CONFUSION MATRIX (Alert-Level)
+CONFUSION MATRIX (Rule-Level Evaluation)
                  Actual Positive   Actual Negative
-Predicted Pos    TP                FP
-Predicted Neg    FN                TN
+Predicted Pos    TP = 4            FP = 0
+Predicted Neg    FN = 0            TN = 3
 
-Values from evaluation_results.json: (paste TP, FP, FN, TN here)
+Source: output/evaluation_results.json
+Evaluation set: data/labeled_eval.csv (16 events: 13 suspicious, 3 normal)
