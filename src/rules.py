@@ -6,7 +6,7 @@ R1_THRESHOLD = 5
 R1_WINDOW_MINUTES = 10
 R2_FAIL_THRESHOLD = 3
 R2_WINDOW_MINUTES = 10
-R3_KEYWORDS = ("privilege", "admin", "sudoers", "account_created", "group_add")
+R3_KEYWORDS = ("privilege", "sudoers", "account_created", "account created", "group_add", "new admin account")
 R5_THRESHOLD = 3
 R5_WINDOW_MINUTES = 10
 
@@ -23,7 +23,11 @@ def _is_success_login(ev):
 def _is_privilege_change(ev):
     et = (ev.get("event_type") or "").upper()
     msg = (ev.get("message") or "").lower()
-    return et in ("PRIVILEGE_CHANGE", "ACCOUNT_CREATED", "ADMIN_ADDED", "GROUP_ADD") or any(k in msg for k in R3_KEYWORDS)
+    if et in ("PRIVILEGE_CHANGE", "ACCOUNT_CREATED", "ADMIN_ADDED", "GROUP_ADD"):
+        return True
+    if _is_failed_login(ev):
+        return False
+    return any(k in msg for k in R3_KEYWORDS)
 
 def _is_access_denied(ev):
     et = (ev.get("event_type") or "").upper()
