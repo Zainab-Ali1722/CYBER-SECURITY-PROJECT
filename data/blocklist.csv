@@ -1,0 +1,4 @@
+ip,reason
+198.2.75.28,Known SSH brute-force source (example)
+203.0.113.5,Known scanning source (example)
+192.0.2.10,Known credential-stuffing source (example)
